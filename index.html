@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雙耳節拍實驗室 Binaural Beats Lab｜放鬆與娛樂聆聽</title>
+<meta name="description" content="左右耳不同頻率正弦音的雙耳節拍聆聽工具：可調載波與節拍頻率、頻段預設、粉紅噪聲底噪與計時器。僅供放鬆與娛樂，不作醫療宣稱。">
+<style>
+:root{--bg:#101820;--card:#1a2634;--ink:#eaf2f8;--muted:#a9bfd1;--line:#31465c;--accent:#5ec8d8;--accent2:#f2c14e;--bad:#e88a7a;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:radial-gradient(900px 500px at 80% -10%,#1d3a4a,var(--bg));color:var(--ink);line-height:1.55}
+header{max-width:1080px;margin:0 auto;padding:28px 16px 8px}
+h1{margin:0 0 6px;font-size:clamp(1.6rem,5vw,2.5rem)}
+h1 .en{display:block;color:var(--accent);font-size:.5em;letter-spacing:.18em;text-transform:uppercase}
+.sub{color:var(--muted);max-width:800px;margin:0}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+h2{margin:0 0 4px;font-size:1.2rem}
+.hint{color:var(--muted);font-size:.9rem;margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}}
+label{display:block;font-weight:600;font-size:.92rem;margin:12px 0 4px}
+label .val{color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#101820;color:var(--ink);font:inherit;min-height:44px}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+button{background:var(--accent);color:#0a1c22;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+button.secondary{background:#24384c;color:var(--ink);border:1px solid var(--line)}
+button[aria-pressed="true"]{background:var(--accent2);color:#241a05}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:#121e2a;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat .num{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+.stat .lab{font-size:.78rem;color:var(--muted)}
+canvas{width:100%;height:240px;display:block;background:#0b141d;border:1px solid var(--line);border-radius:12px}
+.formula{background:#0b141d;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:nowrap;font-size:.9rem}
+.warn{border-left:5px solid var(--accent2);background:#2a2413;padding:10px 14px;border-radius:0 10px 10px 0}
+.notice{border-left:5px solid var(--accent);background:#14262e;padding:10px 14px;border-radius:0 10px 10px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:#121e2a;border-radius:999px;padding:6px 12px;font-size:.85rem}
+.presetgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.presetgrid button{text-align:left;line-height:1.35}
+.presetgrid small{display:block;font-weight:400;opacity:.85}
+footer{max-width:1080px;margin:0 auto;padding:8px 16px 36px;color:var(--muted);font-size:.86rem}
+.bigtime{font-size:2.4rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="en">Binaural Beats Lab</span>🎧 雙耳節拍實驗室</h1>
+  <p class="sub">左、右耳各播放一個頻率略有不同的正弦音，兩者之差即為「節拍頻率」。這是一個放鬆與娛樂用途的聆聽與探索工具：你可以調整載波與節拍頻率、加上噪聲底噪、用計時器安排一段安靜的聆聽時間。</p>
+</header>
+<main>
+  <section class="card" aria-labelledby="h-honest">
+    <h2 id="h-honest">⚠️ 先說清楚：誠實標示</h2>
+    <div class="warn">
+      <p style="margin:4px 0"><strong>本工具僅供放鬆與娛樂聆聽，不作任何醫療或治療宣稱。</strong>雙耳節拍對睡眠、專注、情緒或腦波的影響，<strong>尚未獲得科學證實</strong>，研究結果並不一致；本站的頻段名稱（delta／theta／alpha／beta／gamma）只是借用常見的頻率分類標籤，方便你探索不同節拍速度的聽感，不代表它能讓腦波進入某種狀態，也不保證任何效果。聆聽體驗因人而異。</p>
+      <p style="margin:4px 0"><strong>請使用耳機</strong>（左右耳分離才聽得到節拍感；喇叭播放時兩耳聲音混合，效果不同）。請以舒適的低音量聆聽，不要在駕駛或操作機械時使用；若感到頭暈、不適或耳鳴，請立即停止。如有聽力或健康方面的疑問，請諮詢專業人士，而非依賴本工具。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-play">
+    <h2 id="h-play">1️⃣ 播放與頻率</h2>
+    <p class="hint">載波頻率是左右耳頻率的中心；節拍頻率 = |左耳 − 右耳|。例如載波 200 Hz、節拍 10 Hz 時，左耳 195 Hz、右耳 205 Hz。</p>
+    <div class="formula">左耳 = 載波 − 節拍/2　·　右耳 = 載波 + 節拍/2　·　節拍 = |左耳 − 右耳|</div>
+    <div class="grid">
+      <div>
+        <label for="carrier">載波頻率 Carrier <span class="val" id="carrierVal"></span></label>
+        <input type="range" id="carrier" min="60" max="500" step="1" value="200">
+        <label for="beat">節拍頻率 Beat <span class="val" id="beatVal"></span></label>
+        <input type="range" id="beat" min="0.5" max="40" step="0.1" value="10">
+      </div>
+      <div>
+        <label for="volume">音量（上限受限，保護聽力） <span class="val" id="volumeVal"></span></label>
+        <input type="range" id="volume" min="0" max="50" step="1" value="18">
+        <label for="noise">底噪 Noise bed</label>
+        <select id="noise">
+          <option value="none">無底噪（純雙耳音）</option>
+          <option value="pink" selected>粉紅噪聲 Pink noise</option>
+          <option value="rain">雨聲感噪聲（合成，非錄音）</option>
+          <option value="wind">風聲感噪聲（合成，非錄音）</option>
+        </select>
+        <label for="noiseLevel">底噪音量 <span class="val" id="noiseLevelVal"></span></label>
+        <input type="range" id="noiseLevel" min="0" max="50" step="1" value="14">
+      </div>
+    </div>
+    <div class="btnrow">
+      <button id="playBtn" type="button">▶ 開始聆聽</button>
+      <button id="swapBtn" class="secondary" type="button" aria-pressed="false">左右耳交換：關</button>
+      <button id="testLeftBtn" class="secondary" type="button">只聽左耳（檢查耳機）</button>
+      <button id="testRightBtn" class="secondary" type="button">只聽右耳（檢查耳機）</button>
+      <span id="playState" role="status">尚未播放（瀏覽器要求先點按鈕才能啟動音訊）</span>
+    </div>
+    <div class="readouts">
+      <div class="stat"><div class="num" id="leftOut">—</div><div class="lab">左耳頻率</div></div>
+      <div class="stat"><div class="num" id="rightOut">—</div><div class="lab">右耳頻率</div></div>
+      <div class="stat"><div class="num" id="beatOut">—</div><div class="lab">節拍頻率 |左−右|</div></div>
+      <div class="stat"><div class="num" id="bandOut">—</div><div class="lab">頻段標籤（僅分類）</div></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-preset">
+    <h2 id="h-preset">2️⃣ 頻段預設（放鬆／娛樂探索）</h2>
+    <p class="hint">以下只是把節拍速度分組的常用標籤與範圍，方便比較慢速與快速節拍的聽感。它們不是療程，也不會保證放鬆、助眠或專注等任何效果——請把它當作聲音探索。</p>
+    <div class="presetgrid" id="presetGrid"></div>
+    <div class="chips">
+      <span class="chip">Delta 0.5–4 Hz</span><span class="chip">Theta 4–8 Hz</span>
+      <span class="chip">Alpha 8–13 Hz</span><span class="chip">Beta 13–30 Hz</span>
+      <span class="chip">Gamma 30–40 Hz（本站上限）</span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-timer">
+    <h2 id="h-timer">3️⃣ 聆聽計時器</h2>
+    <p class="hint">設定一段聆聽時間，到時自動淡出停止。計時只是方便安排休息時間，不代表任何建議療程長度。</p>
+    <div class="grid">
+      <div>
+        <label for="timerMin">計時分鐘（0 = 不計時，持續播放） <span class="val" id="timerVal"></span></label>
+        <input type="range" id="timerMin" min="0" max="60" step="1" value="15">
+        <div class="btnrow">
+          <button class="secondary timerPreset" type="button" data-min="5">5 分鐘</button>
+          <button class="secondary timerPreset" type="button" data-min="10">10 分鐘</button>
+          <button class="secondary timerPreset" type="button" data-min="20">20 分鐘</button>
+          <button class="secondary timerPreset" type="button" data-min="0">不計時</button>
+        </div>
+      </div>
+      <div>
+        <div class="bigtime" id="countdown">--:--</div>
+        <p class="hint" style="text-align:center" id="timerState">播放後開始倒數；結束時淡出停止。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-view">
+    <h2 id="h-view">4️⃣ 頻率視覺化</h2>
+    <p class="hint">上：左耳（藍）與右耳（黃）正弦波形（時間軸已放大示意，非即時取樣）；下：兩者疊加的包絡，起伏速率即節拍頻率。頻率數字見上方讀數。</p>
+    <canvas id="vizCanvas" width="900" height="240" aria-label="左右耳波形與節拍包絡圖"></canvas>
+    <div class="notice" style="margin-top:14px"><strong>聆聽小提醒：</strong>戴上耳機、音量先調低再慢慢加到舒適即可；若只聽到單一平穩音高而沒有緩慢起伏感，檢查耳機左右聲道是否正常（可用上方「只聽左耳／右耳」按鈕），或試著降低底噪音量。</div>
+  </section>
+</main>
+<footer>
+  <p><strong>免責聲明：</strong>本頁為非營利的放鬆與娛樂聆聽工具，不提供醫療、心理治療或健康建議，也不宣稱雙耳節拍具有任何經證實的功效；相關影響尚未獲得科學證實。請以適中音量使用耳機聆聽，不要在駕駛時使用；感到不適請立即停止，如有健康疑問請諮詢專業人士。所有聲音皆在本機瀏覽器即時合成，不蒐集、不上傳任何資料。</p>
+</footer>
+<script>
+"use strict";
+/* ---------- pure logic / DSP (also exposed for tests) ---------- */
+function clamp(v, lo, hi){ v=Number(v); if(!isFinite(v)) return lo; return Math.min(hi, Math.max(lo, v)); }
+var CARRIER_MIN=60, CARRIER_MAX=500, BEAT_MIN=0.5, BEAT_MAX=40, MAX_GAIN=0.5;
+/* Symmetric placement: carrier is the centre, beat = |fL - fR|. */
+function earFrequencies(carrier, beat){
+  carrier=clamp(carrier,CARRIER_MIN,CARRIER_MAX);
+  beat=clamp(beat,BEAT_MIN,BEAT_MAX);
+  return {left: carrier-beat/2, right: carrier+beat/2, carrier:carrier, beat:beat};
+}
+function beatFrequency(left, right){ return Math.abs(Number(left)-Number(right)); }
+/* Conventional band labels only — a filing system for beat speeds,
+   NOT a claim about brain states or effects. Boundaries: [lo, hi). */
+var BANDS=[
+  {id:"delta", label:"Delta", lo:0.5, hi:4},
+  {id:"theta", label:"Theta", lo:4,   hi:8},
+  {id:"alpha", label:"Alpha", lo:8,   hi:13},
+  {id:"beta",  label:"Beta",  lo:13,  hi:30},
+  {id:"gamma", label:"Gamma", lo:30,  hi:40}
+];
+function bandForBeat(beat){
+  beat=Number(beat);
+  for(var i=0;i<BANDS.length;i++){
+    var b=BANDS[i], last=(i===BANDS.length-1);
+    if(beat>=b.lo && (beat<b.hi || (last && beat<=b.hi))) return b;
+  }
+  return null;
+}
+/* Presets: example beat speeds inside each labelled range, for
+   relaxation/entertainment listening exploration only. */
+var PRESETS=[
+  {id:"delta", label:"Delta 慢速節拍", carrier:160, beat:2,  note:"0.5–4 Hz 範圍範例 · 緩慢起伏的聽感"},
+  {id:"theta", label:"Theta 節拍",     carrier:180, beat:6,  note:"4–8 Hz 範圍範例 · 放鬆聆聽探索"},
+  {id:"alpha", label:"Alpha 節拍",     carrier:200, beat:10, note:"8–13 Hz 範圍範例 · 常用入門速度"},
+  {id:"beta",  label:"Beta 節拍",      carrier:220, beat:18, note:"13–30 Hz 範圍範例 · 較快的起伏感"},
+  {id:"gamma", label:"Gamma 節拍",     carrier:240, beat:36, note:"30–40 Hz 範圍範例 · 接近粗糙感的快速節拍"}
+];
+function presetById(id){ for(var i=0;i<PRESETS.length;i++) if(PRESETS[i].id===id) return PRESETS[i]; return null; }
+/* Volume slider 0..50 -> gain 0..MAX_GAIN (hard cap for hearing safety). */
+function volumeToGain(v){ return clamp(v,0,50)/50*MAX_GAIN; }
+/* Raised-cosine fade factor in [0,1]; t and duration in seconds. */
+function fadeFactor(t, duration){
+  if(!(duration>0)) return 1;
+  var x=clamp(t/duration,0,1);
+  return 0.5-0.5*Math.cos(Math.PI*x);
+}
+function formatCountdown(totalSeconds){
+  totalSeconds=Math.max(0, Math.ceil(Number(totalSeconds)||0));
+  var m=Math.floor(totalSeconds/60), s=totalSeconds%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+function mulberry32(seed){
+  var a=seed>>>0;
+  return function(){
+    a|=0; a=(a+0x6D2B79F5)|0;
+    var t=Math.imul(a^(a>>>15),1|a);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+/* Pink noise via Paul Kellet's filter bank approximation (deterministic). */
+function makePinkNoise(sampleRate, seconds, seed){
+  sampleRate=sampleRate||44100; seconds=seconds||4;
+  var n=Math.floor(sampleRate*seconds), out=new Float32Array(n), rnd=mulberry32(seed||4242);
+  var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(var i=0;i<n;i++){
+    var w=rnd()*2-1;
+    b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759;
+    b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856;
+    b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980;
+    out[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;
+    b6=w*0.115926;
+  }
+  return out;
+}
+/* Nature-like beds are synthesised filtered noise, NOT recordings:
+   rain = pink noise softened; wind = brown-ish noise with slow swell. */
+function makeNoiseBed(type, sampleRate, seconds){
+  sampleRate=sampleRate||44100; seconds=seconds||6;
+  if(type==="pink") return makePinkNoise(sampleRate,seconds,4242);
+  var n=Math.floor(sampleRate*seconds), out=new Float32Array(n), rnd=mulberry32(type==="wind"?99:1234);
+  var lp=0, brown=0;
+  for(var i=0;i<n;i++){
+    var w=rnd()*2-1, t=i/sampleRate;
+    if(type==="rain"){ lp+=0.22*(w-lp); out[i]=lp*0.9+0.08*w; }
+    else { /* wind */
+      brown=(brown+0.02*w)/1.02;
+      var swell=0.55+0.45*Math.sin(2*Math.PI*0.07*t)*Math.sin(2*Math.PI*0.013*t+1.3);
+      out[i]=brown*3.2*swell;
+    }
+  }
+  /* peak-normalise beds to 0.8 for comparable loudness */
+  var peak=0; for(var j=0;j<n;j++) peak=Math.max(peak,Math.abs(out[j]));
+  if(peak>0){ var g=0.8/peak; for(var k=0;k<n;k++) out[k]*=g; }
+  return out;
+}
+function rms(samples){ if(!samples||!samples.length) return 0; var s=0; for(var i=0;i<samples.length;i++) s+=samples[i]*samples[i]; return Math.sqrt(s/samples.length); }
+/* Sine samples for the visualiser / tests. */
+function sineSamples(freq, sampleRate, seconds, phase){
+  var n=Math.floor(sampleRate*seconds), out=new Float32Array(n);
+  for(var i=0;i<n;i++) out[i]=Math.sin(2*Math.PI*freq*i/sampleRate+(phase||0));
+  return out;
+}
+
+var state={carrier:200, beat:10, volume:18, noise:"pink", noiseLevel:14,
+  timerMin:15, playing:false, swapped:false, solo:null, remainingSec:null};
+function currentEars(){
+  var e=earFrequencies(state.carrier,state.beat);
+  return state.swapped ? {left:e.right,right:e.left,carrier:e.carrier,beat:e.beat} : e;
+}
+
+/* ---------- DOM / WebAudio ---------- */
+var $=function(id){ return document.getElementById(id); };
+var actx=null, nodes=null, timerInt=null, deadline=null;
+function refreshLabels(){
+  var e=currentEars(), band=bandForBeat(state.beat);
+  $("carrierVal").textContent=state.carrier+" Hz";
+  $("beatVal").textContent=state.beat.toFixed(1)+" Hz";
+  $("volumeVal").textContent=state.volume+" / 50";
+  $("noiseLevelVal").textContent=state.noiseLevel+" / 50";
+  $("timerVal").textContent=state.timerMin===0?"不計時":state.timerMin+" 分鐘";
+  $("leftOut").textContent=e.left.toFixed(1)+" Hz";
+  $("rightOut").textContent=e.right.toFixed(1)+" Hz";
+  $("beatOut").textContent=beatFrequency(e.left,e.right).toFixed(1)+" Hz";
+  $("bandOut").textContent=band?band.label:"—";
+  if(!state.playing) $("countdown").textContent=state.timerMin===0?"∞":formatCountdown(state.timerMin*60);
+  drawViz();
+}
+function applyToAudio(){
+  if(!actx||!nodes) return;
+  var t=actx.currentTime, e=currentEars();
+  nodes.oscL.frequency.setTargetAtTime(e.left,t,0.03);
+  nodes.oscR.frequency.setTargetAtTime(e.right,t,0.03);
+  var g=volumeToGain(state.volume);
+  nodes.gainL.gain.setTargetAtTime(state.solo==="right"?0:g,t,0.03);
+  nodes.gainR.gain.setTargetAtTime(state.solo==="left"?0:g,t,0.03);
+  if(nodes.noiseGain) nodes.noiseGain.gain.setTargetAtTime(
+    state.noise==="none"?0:volumeToGain(state.noiseLevel),t,0.05);
+}
+function buildGraph(){
+  var oscL=actx.createOscillator(), oscR=actx.createOscillator();
+  oscL.type="sine"; oscR.type="sine";
+  var gainL=actx.createGain(), gainR=actx.createGain();
+  var merger=actx.createChannelMerger(2);
+  oscL.connect(gainL); gainL.connect(merger,0,0);
+  oscR.connect(gainR); gainR.connect(merger,0,1);
+  var master=actx.createGain(); master.gain.value=0;
+  merger.connect(master);
+  var noiseSrc=null, noiseGain=null;
+  if(state.noise!=="none"){
+    var samples=makeNoiseBed(state.noise,actx.sampleRate,6);
+    var buf=actx.createBuffer(1,samples.length,actx.sampleRate);
+    buf.copyToChannel(samples,0);
+    noiseSrc=actx.createBufferSource(); noiseSrc.buffer=buf; noiseSrc.loop=true;
+    noiseGain=actx.createGain();
+    noiseSrc.connect(noiseGain); noiseGain.connect(master);
+    noiseSrc.start();
+  }
+  master.connect(actx.destination);
+  nodes={oscL:oscL,oscR:oscR,gainL:gainL,gainR:gainR,merger:merger,
+    master:master,noiseSrc:noiseSrc,noiseGain:noiseGain};
+  applyToAudio();
+  oscL.start(); oscR.start();
+  /* gentle 1.5 s fade-in to avoid clicks / startle */
+  master.gain.setTargetAtTime(1,actx.currentTime,0.5);
+}
+function stopGraph(fadeSeconds){
+  if(!nodes) return;
+  var n=nodes; nodes=null;
+  var t=actx?actx.currentTime:0, fade=fadeSeconds||0;
+  if(fade>0 && actx) n.master.gain.setTargetAtTime(0,t,fade/3);
+  var delayMs=fade>0?fade*1000+150:0;
+  setTimeout(function(){
+    [n.oscL,n.oscR,n.noiseSrc].forEach(function(s){ if(s){ try{s.stop();}catch(e){} try{s.disconnect();}catch(e){} } });
+    try{n.master.disconnect();}catch(e){}
+  },delayMs);
+}
+function clearTimer(){ if(timerInt) clearInterval(timerInt); timerInt=null; deadline=null; state.remainingSec=null; }
+function startTimer(){
+  clearTimer();
+  if(state.timerMin<=0){ $("countdown").textContent="∞"; $("timerState").textContent="不計時：持續播放，按停止結束。"; return; }
+  deadline=Date.now()+state.timerMin*60*1000;
+  $("timerState").textContent="倒數中，結束時自動淡出停止。";
+  timerInt=setInterval(function(){
+    var remain=(deadline-Date.now())/1000;
+    state.remainingSec=Math.max(0,remain);
+    $("countdown").textContent=formatCountdown(remain);
+    if(remain<=0){ setPlaying(false,2.5); $("timerState").textContent="計時結束，已淡出停止。"; }
+  },250);
+  $("countdown").textContent=formatCountdown(state.timerMin*60);
+}
+function setPlaying(on, fadeSeconds){
+  if(on){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){ $("playState").textContent="此瀏覽器不支援 WebAudio，無法播放。"; return; }
+    if(!actx) actx=new AC();
+    if(actx.state==="suspended") actx.resume();
+    stopGraph(0); buildGraph();
+    state.playing=true;
+    $("playBtn").textContent="⏸ 停止";
+    var e=currentEars();
+    $("playState").textContent="播放中：左 "+e.left.toFixed(1)+" Hz／右 "+e.right.toFixed(1)+
+      " Hz（節拍 "+state.beat.toFixed(1)+" Hz）— 請戴耳機、低音量聆聽。";
+    startTimer();
+  } else {
+    stopGraph(fadeSeconds||0.4); state.playing=false; state.solo=null;
+    clearTimer();
+    $("playBtn").textContent="▶ 開始聆聽";
+    $("playState").textContent="已停止。";
+    refreshLabels();
+  }
+}
+function drawViz(){
+  var c=$("vizCanvas"); if(!c||!c.getContext) return; var g=c.getContext("2d"); if(!g) return;
+  var W=c.width,H=c.height,e=currentEars();
+  g.clearRect(0,0,W,H);
+  g.strokeStyle="#31465c"; g.beginPath();
+  g.moveTo(0,H*0.28); g.lineTo(W,H*0.28); g.moveTo(0,H*0.75); g.lineTo(W,H*0.75); g.stroke();
+  /* 示意時間窗：顯示約 6 個載波週期，左右波形逐漸錯相 */
+  var seconds=6/state.carrier;
+  function plot(freq,color,cy,amp){
+    g.strokeStyle=color; g.lineWidth=2; g.beginPath();
+    for(var x=0;x<W;x++){ var t=seconds*x/W, y=cy-Math.sin(2*Math.PI*freq*t)*amp;
+      if(x===0) g.moveTo(x,y); else g.lineTo(x,y); }
+    g.stroke(); g.lineWidth=1;
+  }
+  plot(e.left,"#5ec8d8",H*0.28,H*0.18);
+  plot(e.right,"#f2c14e",H*0.28,H*0.18);
+  /* 疊加包絡：cos(π·beat·t) 調幅，起伏速率 = 節拍頻率 */
+  g.strokeStyle="#eaf2f8"; g.lineWidth=2; g.beginPath();
+  var envSeconds=Math.max(1.2, 3/Math.max(state.beat,0.5));
+  for(var x2=0;x2<W;x2++){ var t2=envSeconds*x2/W;
+    var v=Math.cos(Math.PI*state.beat*t2)*Math.sin(2*Math.PI*state.carrier*t2*0.02);
+    var y2=H*0.75-v*H*0.17;
+    if(x2===0) g.moveTo(x2,y2); else g.lineTo(x2,y2); }
+  g.stroke(); g.lineWidth=1;
+  g.fillStyle="#a9bfd1"; g.font="14px sans-serif";
+  g.fillText("左耳 "+e.left.toFixed(1)+" Hz",12,20);
+  g.fillText("右耳 "+e.right.toFixed(1)+" Hz",12,40);
+  g.fillText("疊加包絡（起伏 ≈ "+state.beat.toFixed(1)+" Hz）",12,H*0.75-H*0.20);
+}
+function syncInputs(){
+  $("carrier").value=state.carrier; $("beat").value=state.beat;
+  $("volume").value=state.volume; $("noise").value=state.noise;
+  $("noiseLevel").value=state.noiseLevel; $("timerMin").value=state.timerMin;
+}
+function applyPreset(id){
+  var p=presetById(id); if(!p) return;
+  state.carrier=p.carrier; state.beat=p.beat;
+  syncInputs(); refreshLabels(); applyToAudio();
+}
+/* preset buttons */
+PRESETS.forEach(function(p){
+  var b=document.createElement("button");
+  b.type="button"; b.className="secondary"; b.dataset.preset=p.id;
+  b.innerHTML=p.label+"<small>"+p.note+"<br>載波 "+p.carrier+" Hz · 節拍 "+p.beat+" Hz</small>";
+  b.addEventListener("click",function(){ applyPreset(p.id); });
+  $("presetGrid").appendChild(b);
+});
+$("carrier").addEventListener("input",function(e){ state.carrier=Number(e.target.value); refreshLabels(); applyToAudio(); });
+$("beat").addEventListener("input",function(e){ state.beat=Number(e.target.value); refreshLabels(); applyToAudio(); });
+$("volume").addEventListener("input",function(e){ state.volume=Number(e.target.value); refreshLabels(); applyToAudio(); });
+$("noiseLevel").addEventListener("input",function(e){ state.noiseLevel=Number(e.target.value); refreshLabels(); applyToAudio(); });
+$("noise").addEventListener("change",function(e){
+  state.noise=e.target.value; refreshLabels();
+  if(state.playing) setPlaying(true); /* rebuild bed */
+});
+$("timerMin").addEventListener("input",function(e){
+  state.timerMin=Number(e.target.value); refreshLabels();
+  if(state.playing) startTimer();
+});
+Array.prototype.forEach.call(document.querySelectorAll(".timerPreset"),function(b){
+  b.addEventListener("click",function(){
+    state.timerMin=Number(b.dataset.min); syncInputs(); refreshLabels();
+    if(state.playing) startTimer();
+  });
+});
+$("playBtn").addEventListener("click",function(){ state.solo=null; setPlaying(!state.playing); });
+$("swapBtn").addEventListener("click",function(){
+  state.swapped=!state.swapped;
+  $("swapBtn").setAttribute("aria-pressed",String(state.swapped));
+  $("swapBtn").textContent="左右耳交換："+(state.swapped?"開":"關");
+  refreshLabels(); applyToAudio();
+});
+function soloEar(side){
+  state.solo=side;
+  if(!state.playing) setPlaying(true); else applyToAudio();
+  $("playState").textContent="耳機檢查：目前只播放"+(side==="left"?"左":"右")+"耳。按「停止」結束檢查。";
+}
+$("testLeftBtn").addEventListener("click",function(){ soloEar("left"); });
+$("testRightBtn").addEventListener("click",function(){ soloEar("right"); });
+syncInputs(); refreshLabels();
+
+window.__app={state:state,BANDS:BANDS,PRESETS:PRESETS,clamp:clamp,
+  CARRIER_MIN:CARRIER_MIN,CARRIER_MAX:CARRIER_MAX,BEAT_MIN:BEAT_MIN,BEAT_MAX:BEAT_MAX,MAX_GAIN:MAX_GAIN,
+  earFrequencies:earFrequencies,beatFrequency:beatFrequency,bandForBeat:bandForBeat,
+  presetById:presetById,volumeToGain:volumeToGain,fadeFactor:fadeFactor,
+  formatCountdown:formatCountdown,makePinkNoise:makePinkNoise,makeNoiseBed:makeNoiseBed,
+  rms:rms,sineSamples:sineSamples,applyPreset:applyPreset,currentEars:currentEars};
+</script>
+</body>
+</html>
